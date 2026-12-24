@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZenoX Swap - AI Studio</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #080b14;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+    header {
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #252b3b;
+    }
+    .logo {
+      background: linear-gradient(135deg, #9333ea, #2563eb);
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 22px;
+    }
+    h2 { margin: 0; font-size: 21px; }
+    small { color: #a5a9bb; }
+    main { max-width: 650px; margin: auto; padding: 22px; }
+    .card {
+      background: #141a29;
+      border: 1px solid #293248;
+      border-radius: 16px;
+      padding: 18px;
+      margin: 18px 0;
+    }
+    h3 { font-size: 15px; }
+    .upload {
+      display: block;
+      text-align: center;
+      padding: 25px;
+      border: 2px dashed #555b79;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .upload input { display: none; }
+    .preview {
+      max-width: 100%;
+      max-height: 220px;
+      margin: 12px auto;
+      display: none;
+      border-radius: 10px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      border: 0;
+      border-radius: 11px;
+      background: linear-gradient(90deg, #9333ea, #2563eb);
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .4; cursor: not-allowed; }
+    select {
+      width: 100%;
+      padding: 12px;
+      background: #090e1b;
+      color: white;
+      border: 1px solid #424a62;
+      border-radius: 9px;
+    }
+    #status { font-size: 13px; color: #c4b5fd; line-height: 1.6; }
+    footer { text-align: center; padding: 25px; color: #9299aa; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo" aria-hidden="true">Z</div>
+    <div>
+      <h2>ZenoX Swap</h2>
+      <small>AI CHARACTER STUDIO</small>
+    </div>
+  </header>
+  <main>
+    <section class="card" aria-labelledby="intro-title">
+      <h2 id="intro-title">Transform your videos ⚡</h2>
+      <p><small>Upload a video and a character image to prepare your swap.</small></p>
+    </section>
+
+    <section class="card" aria-labelledby="video-title">
+      <h3 id="video-title">01. ORIGINAL VIDEO 🎬</h3>
+      <label class="upload">
+        📤 Choose your video
+        <br><small>MP4, MOV, WebM</small>
+        <input id="video" type="file" accept="video/*" aria-label="Choose original video">
+      </label>
+      <video id="videoPreview" class="preview" controls playsinline aria-label="Original video preview"></video>
+    </section>
+
+    <section class="card" aria-labelledby="photo-title">
+      <h3 id="photo-title">02. TARGET CHARACTER 🧑</h3>
+      <label class="upload">
+        📸 Choose character photo
+        <br><small>PNG, JPG, WEBP</small>
+        <input id="photo" type="file" accept="image/*" aria-label="Choose target character photo">
+      </label>
+      <img id="photoPreview" class="preview" alt="Target character preview">
+    </section>
+
+    <section class="card" aria-labelledby="settings-title">
+      <h3 id="settings-title">03. SETTINGS ⚙️</h3>
+      <label for="quality"><small>Output quality</small></label>
+      <select id="quality">
+        <option>720p</option>
+        <option>1080p</option>
+        <option>Original resolution</option>
+      </select>
+    </section>
+
+    <button id="start" type="button" disabled>⚡ PREPARE CHARACTER SWAP</button>
+    <div class="card" role="status" aria-live="polite">
+      <p id="status">Waiting for your files...</p>
+    </div>
+  </main>
+  <footer>ZENOX SWAP © 2026 · CREATE. TRANSFORM. INSPIRE.</footer>
+
+  <script>
+    const video = document.getElementById('video');
+    const photo = document.getElementById('photo');
+    const videoPreview = document.getElementById('videoPreview');
+    const photoPreview = document.getElementById('photoPreview');
+    const start = document.getElementById('start');
+    const status = document.getElementById('status');
+    const previewUrls = new WeakMap();
+
+    function showPreview(input, preview) {
+      const file = input.files[0];
+      if (!file) return;
+
+      const previousUrl = previewUrls.get(preview);
+      if (previousUrl) URL.revokeObjectURL(previousUrl);
+
+      const url = URL.createObjectURL(file);
+      previewUrls.set(preview, url);
+      preview.src = url;
+      preview.style.display = 'block';
+      checkFiles();
+    }
+
+    function checkFiles() {
+      start.disabled = !(video.files.length && photo.files.length);
+      if (!start.disabled) {
+        status.textContent = 'Both files selected! Ready for AI engine connection.';
+      }
+    }
+
+    video.addEventListener('change', () => showPreview(video, videoPreview));
+    photo.addEventListener('change', () => showPreview(photo, photoPreview));
+
+    start.addEventListener('click', () => {
+      status.textContent = 'Files ready. AI processing is not connected yet. Connect an AI backend to generate your swapped video.';
+    });
+  </script>
+</body>
+</html>
